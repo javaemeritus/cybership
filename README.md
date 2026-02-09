@@ -38,7 +38,7 @@ cd carrier-integration-service
 npm install
 
 # 3. Copy environment file
-cp .env.development .env
+cp .env.example .env
 
 # 4. Build and start
 npm run build

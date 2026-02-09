@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  carrier-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: carrier-integration-service
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - LOG_LEVEL=info
+      - DEMO_MODE=true
+      - UPS_CLIENT_ID=${UPS_CLIENT_ID:-demo_client_id}
+      - UPS_CLIENT_SECRET=${UPS_CLIENT_SECRET:-demo_client_secret}
+      - UPS_BASE_URL=${UPS_BASE_URL:-https://onlinetools.ups.com}
+      - UPS_OAUTH_URL=${UPS_OAUTH_URL:-https://onlinetools.ups.com/security/v1/oauth/token}
+      - UPS_API_VERSION=${UPS_API_VERSION:-v1}
+      - CACHE_TTL=${CACHE_TTL:-3600}
+    volumes:
+      - carrier-service-logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - carrier-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: carrier-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes --appendfsync everysec
+    restart: unless-stopped
+    networks:
+      - carrier-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: carrier-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/ssl/certs:ro
+    depends_on:
+      - carrier-service
+    restart: unless-stopped
+    networks:
+      - carrier-network
+
+networks:
+  carrier-network:
+    driver: bridge
+
+volumes:
+  carrier-service-logs:
+    driver: local
+  redis-data:
+    driver: local

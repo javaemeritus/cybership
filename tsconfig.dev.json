@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "sourceMap": true,
+    "incremental": false,
+    "removeComments": false
+  },
+  "ts-node": {
+    "require": ["tsconfig-paths/register"]
+  }
+}
